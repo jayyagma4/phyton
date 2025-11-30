@@ -1,0 +1,606 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Admin - ShopHub{% endblock %}
+
+{% block content %}
+<style>
+    .admin-container {
+        background: #f7fafc;
+        min-height: calc(100vh - 200px);
+        padding: 30px 0;
+    }
+    
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+    
+    .admin-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+    
+    .settings-container {
+        display: grid;
+        grid-template-columns: 1fr 3fr;
+        gap: 30px;
+    }
+    
+    .settings-nav {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        height: fit-content;
+    }
+    
+    .settings-nav h3 {
+        margin: 0 0 15px 0;
+        font-size: 16px;
+        color: #2d3748;
+        font-weight: 600;
+    }
+    
+    .settings-nav a {
+        display: block;
+        padding: 12px 15px;
+        margin-bottom: 8px;
+        background: #f7fafc;
+        color: #2d3748;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+    }
+    
+    .settings-nav a:hover {
+        background: #e2e8f0;
+        border-left-color: #667eea;
+    }
+    
+    .settings-nav a.active {
+        background: #667eea;
+        color: white;
+        border-left-color: #764ba2;
+    }
+    
+    .settings-content {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .settings-section {
+        display: none;
+    }
+    
+    .settings-section.active {
+        display: block;
+    }
+    
+    .section-title {
+        font-size: 20px;
+        color: #2d3748;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+    
+    .form-help {
+        font-size: 12px;
+        color: #718096;
+        margin-top: 5px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .btn-reset {
+        background: #e2e8f0;
+        color: #2d3748;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-reset:hover {
+        background: #cbd5e0;
+    }
+    
+    .loading-spinner {
+        display: none;
+        width: 18px;
+        height: 18px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-danger {
+        background: #fed7d7;
+        color: #c53030;
+        border-left: 4px solid #c53030;
+    }
+    
+    .alert-success {
+        background: #c6f6d5;
+        color: #22543d;
+        border-left: 4px solid #22543d;
+    }
+    
+    .breadcrumb {
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+    
+    .breadcrumb a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    
+    .info-box {
+        background: #f7fafc;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        margin-bottom: 20px;
+    }
+    
+    .info-box p {
+        margin: 0;
+        color: #4a5568;
+        font-size: 14px;
+    }
+    
+    @media (max-width: 768px) {
+        .settings-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="admin-container">
+    <div class="container">
+        <!-- Admin Navigation -->
+        <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+            <a href="/admin/dashboard" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="/admin/products" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-box"></i> Products</a>
+            <a href="/admin/orders" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-bag"></i> Orders</a>
+            <a href="/admin/users" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-people"></i> Users</a>
+            <a href="/admin/settings" class="active" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-gear"></i> Settings</a>
+        </div>
+        
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/admin/dashboard"><i class="bi bi-house"></i> Dashboard</a>
+            <span> / </span>
+            <span><i class="bi bi-gear"></i> Settings</span>
+        </div>
+        
+        <!-- Header -->
+        <div class="admin-header">
+            <h1><i class="bi bi-gear"></i> Store Settings</h1>
+        </div>
+        
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+        
+        <!-- Settings Container -->
+        <div class="settings-container">
+            <!-- Settings Navigation -->
+            <div class="settings-nav">
+                <h3>Settings</h3>
+                <a href="#" class="nav-link active" onclick="switchTab('store', event)"><i class="bi bi-shop"></i> Store Info</a>
+                <a href="#" class="nav-link" onclick="switchTab('shipping', event)"><i class="bi bi-truck"></i> Shipping</a>
+                <a href="#" class="nav-link" onclick="switchTab('payment', event)"><i class="bi bi-credit-card"></i> Payment</a>
+                <a href="#" class="nav-link" onclick="switchTab('email', event)"><i class="bi bi-envelope"></i> Email</a>
+            </div>
+            
+            <!-- Settings Content -->
+            <div class="settings-content">
+                <!-- Store Info Section -->
+                <div id="store" class="settings-section active">
+                    <h2 class="section-title"><i class="bi bi-shop"></i> Store Information</h2>
+                    
+                    <div class="info-box">
+                        <p><i class="bi bi-info-circle"></i> Update your store's basic information</p>
+                    </div>
+                    
+                    <form id="storeForm">
+                        <div class="form-group">
+                            <label for="storeName" class="form-label">Store Name</label>
+                            <input type="text" class="form-control" id="storeName" placeholder="ShopHub" required>
+                            <div class="form-help">Your store's display name</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="storeEmail" class="form-label">Store Email</label>
+                            <input type="email" class="form-control" id="storeEmail" placeholder="info@shophub.com" required>
+                            <div class="form-help">Contact email for your store</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="storePhone" class="form-label">Store Phone</label>
+                            <input type="tel" class="form-control" id="storePhone" placeholder="+1 (555) 123-4567">
+                            <div class="form-help">Customer support phone number</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="storeAddress" class="form-label">Store Address</label>
+                            <textarea class="form-control" id="storeAddress" placeholder="123 Main Street, City, State 12345" style="min-height: 100px;"></textarea>
+                            <div class="form-help">Your store's physical address</div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <span class="loading-spinner" id="spinner1"></span>
+                                <span id="btnText1"><i class="bi bi-check-circle"></i> Save Store Info</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Shipping Section -->
+                <div id="shipping" class="settings-section">
+                    <h2 class="section-title"><i class="bi bi-truck"></i> Shipping Settings</h2>
+                    
+                    <div class="info-box">
+                        <p><i class="bi bi-info-circle"></i> Configure shipping options and rates</p>
+                    </div>
+                    
+                    <form id="shippingForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="shippingCost" class="form-label">Standard Shipping Cost ($)</label>
+                                <input type="number" class="form-control" id="shippingCost" placeholder="9.99" step="0.01" min="0" required>
+                                <div class="form-help">Default shipping cost</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="freeShippingThreshold" class="form-label">Free Shipping Threshold ($)</label>
+                                <input type="number" class="form-control" id="freeShippingThreshold" placeholder="100.00" step="0.01" min="0" required>
+                                <div class="form-help">Orders above this amount get free shipping</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="shippingDays" class="form-label">Estimated Delivery Days</label>
+                            <input type="number" class="form-control" id="shippingDays" placeholder="5" min="1" required>
+                            <div class="form-help">Estimated business days for delivery</div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <span class="loading-spinner" id="spinner2"></span>
+                                <span id="btnText2"><i class="bi bi-check-circle"></i> Save Shipping Settings</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Payment Section -->
+                <div id="payment" class="settings-section">
+                    <h2 class="section-title"><i class="bi bi-credit-card"></i> Payment Settings</h2>
+                    
+                    <div class="info-box">
+                        <p><i class="bi bi-info-circle"></i> Configure payment options and tax rates</p>
+                    </div>
+                    
+                    <form id="paymentForm">
+                        <div class="form-group">
+                            <label for="taxRate" class="form-label">Tax Rate (%)</label>
+                            <input type="number" class="form-control" id="taxRate" placeholder="8.5" step="0.01" min="0" max="100" required>
+                            <div class="form-help">Sales tax percentage</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="currency" class="form-label">Currency</label>
+                            <select class="form-control" id="currency" required>
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                                <option value="CAD">CAD (C$)</option>
+                            </select>
+                            <div class="form-help">Your store's currency</div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <span class="loading-spinner" id="spinner3"></span>
+                                <span id="btnText3"><i class="bi bi-check-circle"></i> Save Payment Settings</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Email Section -->
+                <div id="email" class="settings-section">
+                    <h2 class="section-title"><i class="bi bi-envelope"></i> Email Settings</h2>
+                    
+                    <div class="info-box">
+                        <p><i class="bi bi-info-circle"></i> Configure email notifications</p>
+                    </div>
+                    
+                    <form id="emailForm">
+                        <div class="form-group">
+                            <label for="emailNotifications" class="form-label">
+                                <input type="checkbox" id="emailNotifications" checked>
+                                Enable Email Notifications
+                            </label>
+                            <div class="form-help">Send order confirmations and updates to customers</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adminEmail" class="form-label">Admin Notification Email</label>
+                            <input type="email" class="form-control" id="adminEmail" placeholder="admin@shophub.com" required>
+                            <div class="form-help">Email address for admin notifications</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="emailTemplate" class="form-label">Email Template</label>
+                            <select class="form-control" id="emailTemplate" required>
+                                <option value="default">Default</option>
+                                <option value="professional">Professional</option>
+                                <option value="casual">Casual</option>
+                            </select>
+                            <div class="form-help">Choose email template style</div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <span class="loading-spinner" id="spinner4"></span>
+                                <span id="btnText4"><i class="bi bi-check-circle"></i> Save Email Settings</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showAlert(message, type) {
+    const alertContainer = document.getElementById('alertContainer');
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.innerHTML = `
+        <i class="bi bi-${type === 'danger' ? 'exclamation-circle' : 'check-circle'}"></i>
+        ${message}
+    `;
+    alertDiv.style.display = 'block';
+    alertContainer.innerHTML = '';
+    alertContainer.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.style.display = 'none';
+    }, 5000);
+}
+
+function switchTab(tabName, event) {
+    event.preventDefault();
+    
+    // Hide all sections
+    document.querySelectorAll('.settings-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Remove active class from all nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    
+    // Show selected section
+    document.getElementById(tabName).classList.add('active');
+    event.target.closest('.nav-link').classList.add('active');
+}
+
+// Load settings on page load
+function loadSettings() {
+    fetch('/api/admin/settings')
+    .then(r => r.json())
+    .then(data => {
+        if (data.settings) {
+            const settings = data.settings;
+            
+            // Load store settings
+            document.getElementById('storeName').value = settings.store_name || 'ShopHub';
+            document.getElementById('storeEmail').value = settings.store_email || '';
+            document.getElementById('storePhone').value = settings.store_phone || '';
+            document.getElementById('storeAddress').value = settings.store_address || '';
+            
+            // Load shipping settings
+            document.getElementById('shippingCost').value = settings.shipping_cost || 9.99;
+            document.getElementById('freeShippingThreshold').value = settings.free_shipping_threshold || 100;
+            document.getElementById('shippingDays').value = settings.shipping_days || 5;
+            
+            // Load payment settings
+            document.getElementById('taxRate').value = settings.tax_rate || 8.5;
+            document.getElementById('currency').value = settings.currency || 'USD';
+            
+            // Load email settings
+            document.getElementById('emailNotifications').checked = settings.email_notifications !== false;
+            document.getElementById('adminEmail').value = settings.admin_email || '';
+            document.getElementById('emailTemplate').value = settings.email_template || 'default';
+        }
+    })
+    .catch(err => {
+        console.log('Settings will use defaults');
+    });
+}
+
+// Handle form submissions
+document.getElementById('storeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveSettings('store', {
+        store_name: document.getElementById('storeName').value,
+        store_email: document.getElementById('storeEmail').value,
+        store_phone: document.getElementById('storePhone').value,
+        store_address: document.getElementById('storeAddress').value
+    }, 'spinner1', 'btnText1');
+});
+
+document.getElementById('shippingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveSettings('shipping', {
+        shipping_cost: parseFloat(document.getElementById('shippingCost').value),
+        free_shipping_threshold: parseFloat(document.getElementById('freeShippingThreshold').value),
+        shipping_days: parseInt(document.getElementById('shippingDays').value)
+    }, 'spinner2', 'btnText2');
+});
+
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveSettings('payment', {
+        tax_rate: parseFloat(document.getElementById('taxRate').value),
+        currency: document.getElementById('currency').value
+    }, 'spinner3', 'btnText3');
+});
+
+document.getElementById('emailForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveSettings('email', {
+        email_notifications: document.getElementById('emailNotifications').checked,
+        admin_email: document.getElementById('adminEmail').value,
+        email_template: document.getElementById('emailTemplate').value
+    }, 'spinner4', 'btnText4');
+});
+
+function saveSettings(section, data, spinnerId, btnTextId) {
+    const spinner = document.getElementById(spinnerId);
+    const btnText = document.getElementById(btnTextId);
+    const originalText = btnText.textContent;
+    
+    spinner.style.display = 'inline-block';
+    btnText.textContent = 'Saving...';
+    
+    fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            showAlert('Error: ' + data.error, 'danger');
+        } else {
+            showAlert('Settings saved successfully!', 'success');
+        }
+        spinner.style.display = 'none';
+        btnText.textContent = originalText;
+    })
+    .catch(err => {
+        showAlert('Error saving settings: ' + err, 'danger');
+        spinner.style.display = 'none';
+        btnText.textContent = originalText;
+    });
+}
+
+// Load settings on page load
+loadSettings();
+</script>
+{% endblock %}

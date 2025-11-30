@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}Register - ShopHub{% endblock %}
+
+{% block content %}
+<style>
+    .register-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 0;
+    }
+    
+    .register-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .register-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+    
+    .register-header h2 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .register-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+    
+    .register-body {
+        padding: 40px;
+        background: white;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 14px;
+    }
+    
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+    
+    .password-toggle {
+        position: relative;
+    }
+    
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #667eea;
+        font-size: 18px;
+    }
+    
+    .password-strength {
+        margin-top: 8px;
+        height: 4px;
+        background: #e2e8f0;
+        border-radius: 2px;
+        overflow: hidden;
+    }
+    
+    .strength-bar {
+        height: 100%;
+        width: 0%;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+    
+    .strength-bar.weak {
+        width: 33%;
+        background: #f56565;
+    }
+    
+    .strength-bar.medium {
+        width: 66%;
+        background: #ed8936;
+    }
+    
+    .strength-bar.strong {
+        width: 100%;
+        background: #48bb78;
+    }
+    
+    .strength-text {
+        font-size: 12px;
+        margin-top: 4px;
+        color: #718096;
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        width: 100%;
+        color: white;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-register:active {
+        transform: translateY(0);
+    }
+    
+    .register-footer {
+        text-align: center;
+        padding: 20px 40px;
+        background: #f7fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .register-footer p {
+        margin: 0;
+        color: #718096;
+        font-size: 14px;
+    }
+    
+    .register-footer a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+    
+    .register-footer a:hover {
+        color: #764ba2;
+    }
+    
+    .alert-container {
+        margin-bottom: 20px;
+    }
+    
+    .alert {
+        border-radius: 10px;
+        border: none;
+        padding: 12px 15px;
+        font-size: 14px;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-danger {
+        background-color: #fed7d7;
+        color: #c53030;
+        border-left: 4px solid #c53030;
+    }
+    
+    .alert-success {
+        background-color: #c6f6d5;
+        color: #22543d;
+        border-left: 4px solid #22543d;
+    }
+    
+    .alert-info {
+        background-color: #bee3f8;
+        color: #2c5282;
+        border-left: 4px solid #2c5282;
+    }
+    
+    .requirements {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .requirement-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 13px;
+        color: #718096;
+    }
+    
+    .requirement-item i {
+        margin-right: 8px;
+        font-size: 14px;
+        color: #cbd5e0;
+    }
+    
+    .requirement-item.met i {
+        color: #48bb78;
+    }
+    
+    .requirement-item.met {
+        color: #22543d;
+    }
+    
+    .loading-spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.8s linear infinite;
+        margin-right: 10px;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .btn-register.loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+<div class="register-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card register-card">
+                    <div class="register-header">
+                        <h2><i class="bi bi-shop"></i> Join ShopHub</h2>
+                        <p>Create your account and start shopping</p>
+                    </div>
+                    
+                    <div class="register-body">
+                        <div class="alert-container" id="alertContainer"></div>
+                        
+                        <form id="registerForm">
+                            <div class="form-group">
+                                <label for="username" class="form-label">
+                                    <i class="bi bi-person"></i> Username
+                                </label>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Choose a username" required minlength="3">
+                                <small class="text-muted">At least 3 characters</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope"></i> Email Address
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                                <small class="text-muted">We'll never share your email</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="password" class="form-label">
+                                    <i class="bi bi-lock"></i> Password
+                                </label>
+                                <div class="password-toggle">
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Create a strong password" required minlength="6">
+                                    <span class="toggle-password" onclick="togglePassword()">
+                                        <i class="bi bi-eye" id="toggleIcon"></i>
+                                    </span>
+                                </div>
+                                <div class="password-strength">
+                                    <div class="strength-bar" id="strengthBar"></div>
+                                </div>
+                                <div class="strength-text" id="strengthText"></div>
+                            </div>
+
+                            <div class="requirements">
+                                <div class="requirement-item" id="req-length">
+                                    <i class="bi bi-circle"></i>
+                                    <span>At least 6 characters</span>
+                                </div>
+                                <div class="requirement-item" id="req-upper">
+                                    <i class="bi bi-circle"></i>
+                                    <span>One uppercase letter</span>
+                                </div>
+                                <div class="requirement-item" id="req-number">
+                                    <i class="bi bi-circle"></i>
+                                    <span>One number</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-register mt-4">
+                                <span class="loading-spinner" id="spinner"></span>
+                                <span id="btnText">Create Account</span>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="register-footer">
+                        <p>Already have an account? <a href="/login">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('bi-eye');
+        toggleIcon.classList.add('bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('bi-eye-slash');
+        toggleIcon.classList.add('bi-eye');
+    }
+}
+
+function checkPasswordStrength(password) {
+    let strength = 0;
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+    
+    if (password.length >= 6) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    
+    strengthBar.className = 'strength-bar';
+    if (strength === 1) {
+        strengthBar.classList.add('weak');
+        strengthText.textContent = 'Weak password';
+    } else if (strength === 2) {
+        strengthBar.classList.add('medium');
+        strengthText.textContent = 'Medium password';
+    } else if (strength === 3) {
+        strengthBar.classList.add('strong');
+        strengthText.textContent = 'Strong password';
+    }
+    
+    // Update requirements
+    document.getElementById('req-length').classList.toggle('met', password.length >= 6);
+    document.getElementById('req-upper').classList.toggle('met', /[A-Z]/.test(password));
+    document.getElementById('req-number').classList.toggle('met', /[0-9]/.test(password));
+}
+
+function showAlert(message, type) {
+    const alertContainer = document.getElementById('alertContainer');
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.textContent = message;
+    alertContainer.innerHTML = '';
+    alertContainer.appendChild(alertDiv);
+    
+    if (type === 'success') {
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 3000);
+    }
+}
+
+document.getElementById('password').addEventListener('input', function(e) {
+    checkPasswordStrength(e.target.value);
+});
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const btn = document.querySelector('.btn-register');
+    
+    // Validation
+    if (!username || !email || !password) {
+        showAlert('Please fill in all fields', 'danger');
+        return;
+    }
+    
+    if (username.length < 3) {
+        showAlert('Username must be at least 3 characters', 'danger');
+        return;
+    }
+    
+    if (password.length < 6) {
+        showAlert('Password must be at least 6 characters', 'danger');
+        return;
+    }
+    
+    if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+        showAlert('Password must contain uppercase letter and number', 'danger');
+        return;
+    }
+    
+    // Show loading state
+    spinner.style.display = 'inline-block';
+    btnText.textContent = 'Creating Account...';
+    btn.disabled = true;
+    
+    fetch('/register', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            username: username,
+            email: email,
+            password: password
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            showAlert('Error: ' + data.error, 'danger');
+            spinner.style.display = 'none';
+            btnText.textContent = 'Create Account';
+            btn.disabled = false;
+        } else {
+            showAlert('Account created successfully! Redirecting to login...', 'success');
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 2000);
+        }
+    })
+    .catch(err => {
+        showAlert('Registration failed: ' + err, 'danger');
+        spinner.style.display = 'none';
+        btnText.textContent = 'Create Account';
+        btn.disabled = false;
+    });
+});
+</script>
+{% endblock %}

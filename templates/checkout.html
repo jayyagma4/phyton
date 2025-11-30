@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Checkout</h1>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Shipping Information -->
+            <div class="card border-0 mb-4">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">Shipping Information</h5>
+                </div>
+                <div class="card-body">
+                    <form id="shippingForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="firstName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="lastName" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Street Address</label>
+                            <input type="text" class="form-control" id="address" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="state" class="form-label">State</label>
+                                <input type="text" class="form-control" id="state" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="zip" class="form-label">ZIP Code</label>
+                                <input type="text" class="form-control" id="zip" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="country" class="form-label">Country</label>
+                            <input type="text" class="form-control" id="country" value="United States" required>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="card border-0 mb-4">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <form id="paymentForm">
+                        <div class="mb-3">
+                            <label class="form-label">Card Details</label>
+                            <div id="card-element" class="form-control" style="height: 40px; padding-top: 10px;"></div>
+                            <div id="card-errors" class="text-danger mt-2"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="cardName" class="form-label">Cardholder Name</label>
+                                <input type="text" class="form-control" id="cardName" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-lg w-100" onclick="processPayment()">
+                Complete Purchase
+            </button>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 sticky-top" style="top: 100px;">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">${{ "%.2f"|format(total) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping:</span>
+                            <span>$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tax:</span>
+                            <span>$0.00</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total:</strong>
+                            <strong id="total" style="color: #6366f1; font-size: 1.25rem;">${{ "%.2f"|format(total) }}</strong>
+                        </div>
+                    </div>
+
+                    <div id="orderItems"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const stripe = Stripe('pk_test_your_key_here');
+const elements = stripe.elements();
+const cardElement = elements.create('card');
+cardElement.mount('#card-element');
+
+let orderId = null;
+
+// Load cart items
+function loadOrderItems() {
+    fetch('/api/cart')
+        .then(r => r.json())
+        .then(data => {
+            let html = '<h6 class="mb-3">Items:</h6>';
+            data.items.forEach(item => {
+                html += `
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                        <div>
+                            <small>${item.name}</small><br>
+                            <small class="text-muted">Qty: ${item.quantity}</small>
+                        </div>
+                        <small>$${item.subtotal.toFixed(2)}</small>
+                    </div>
+                `;
+            });
+            document.getElementById('orderItems').innerHTML = html;
+        });
+}
+
+function processPayment() {
+    const firstName = document.getElementById('firstName').value;
+    const lastName = document.getElementById('lastName').value;
+    const email = document.getElementById('email').value;
+    const address = document.getElementById('address').value;
+    const city = document.getElementById('city').value;
+    const state = document.getElementById('state').value;
+    const zip = document.getElementById('zip').value;
+    const country = document.getElementById('country').value;
+    
+    if (!firstName || !lastName || !email || !address || !city || !state || !zip) {
+        alert('Please fill in all shipping information');
+        return;
+    }
+    
+    const shippingAddress = `${firstName} ${lastName}, ${address}, ${city}, ${state} ${zip}, ${country}`;
+    
+    // First, create the order
+    fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            shipping_address: shippingAddress
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        orderId = data.order_id;
+        
+        // Create payment intent
+        return fetch('/api/payment/intent', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                order_id: orderId
+            })
+        });
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        // Confirm payment with Stripe
+        return stripe.confirmCardPayment(data.client_secret, {
+            payment_method: {
+                card: cardElement,
+                billing_details: {
+                    name: document.getElementById('cardName').value,
+                    email: document.getElementById('email').value
+                }
+            }
+        });
+    })
+    .then(result => {
+        if (result.error) {
+            document.getElementById('card-errors').textContent = result.error.message;
+        } else {
+            // Confirm payment on backend
+            return fetch('/api/payment/confirm', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    order_id: orderId,
+                    payment_intent_id: result.paymentIntent.id
+                })
+            });
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            alert('Payment failed: ' + data.error);
+        } else {
+            alert('Payment successful! Your order has been placed.');
+            window.location.href = `/order/${orderId}`;
+        }
+    })
+    .catch(err => alert('Error: ' + err));
+}
+
+loadOrderItems();
+</script>
+{% endblock %}

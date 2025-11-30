@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Home - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section with Enhanced Animations -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="hero" style="animation: slideInDown 0.8s ease-out;">
+                <h1 class="display-4 fw-bold mb-3" style="animation: fadeIn 0.8s ease-out 0.2s both;">
+                    <i class="bi bi-lightning-charge" style="animation: bounce 2s infinite;"></i> Welcome to ShopHub
+                </h1>
+                <p class="lead mb-4" style="animation: fadeIn 0.8s ease-out 0.4s both;">Discover amazing products at unbeatable prices. Shop smart, save more!</p>
+                <div class="d-flex gap-3 justify-content-center" style="animation: fadeIn 0.8s ease-out 0.6s both;">
+                    <a href="#products" class="btn btn-light btn-lg fw-bold" style="transition: all 0.3s ease;">
+                        <i class="bi bi-shop"></i> Shop Now
+                    </a>
+                    <a href="/search" class="btn btn-outline-light btn-lg fw-bold" style="transition: all 0.3s ease;">
+                        <i class="bi bi-search"></i> Search
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="features-section" style="animation: fadeIn 0.8s ease-out;">
+                <div class="row g-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="feature-card text-center" style="animation: slideInUp 0.8s ease-out 0.1s both;">
+                            <div class="feature-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <h5>Fast Shipping</h5>
+                            <p class="text-muted small">Free shipping on orders over $50</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="feature-card text-center" style="animation: slideInUp 0.8s ease-out 0.2s both;">
+                            <div class="feature-icon">
+                                <i class="bi bi-cash-coin"></i>
+                            </div>
+                            <h5>Best Prices</h5>
+                            <p class="text-muted small">Guaranteed lowest prices online</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="feature-card text-center" style="animation: slideInUp 0.8s ease-out 0.3s both;">
+                            <div class="feature-icon">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <h5>Secure Payment</h5>
+                            <p class="text-muted small">100% secure transactions</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="feature-card text-center" style="animation: slideInUp 0.8s ease-out 0.4s both;">
+                            <div class="feature-icon">
+                                <i class="bi bi-star"></i>
+                            </div>
+                            <h5>Quality Guaranteed</h5>
+                            <p class="text-muted small">Premium products only</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="/" class="btn btn-outline-primary">All Products</a>
+                {% for category_tuple in categories %}
+                    {% set category = category_tuple[0] %}
+                    {% if category %}
+                        <a href="/?category={{ category }}" class="btn btn-outline-primary">{{ category }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row g-4 mb-5" id="products">
+        {% if products.items %}
+            {% for product in products.items %}
+                <div class="col-md-6 col-lg-4 fade-in-up">
+                    <div class="card product-card h-100">
+                        <div style="position: relative;">
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image">
+                            <span class="badge badge-success" style="position: absolute; top: 10px; right: 10px;">
+                                <i class="bi bi-lightning-fill"></i> Hot Deal
+                            </span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="product-rating">
+                                <i class="bi bi-star-fill"></i> 4.5 (128 reviews)
+                            </p>
+                            <p class="card-text text-muted flex-grow-1 small">{{ product.description[:80] }}...</p>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="product-price">${{ "%.2f"|format(product.price) }}</span>
+                                {% if product.stock > 0 %}
+                                    <span class="badge badge-success">{{ product.stock }} left</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="/product/{{ product.id }}" class="btn btn-outline-primary btn-sm fw-bold">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                                <button class="btn btn-primary btn-sm fw-bold" onclick="addToCart({{ product.id }})" {% if product.stock == 0 %}disabled{% endif %}>
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-inbox"></i>
+                    <p class="mt-2">No products found. Please try a different category.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if products.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if products.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="/?page={{ products.prev_num }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in products.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == products.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="/?page={{ page_num }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="/?page={{ products.next_num }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+
+<script>
+function addToCart(productId) {
+    {% if current_user.is_authenticated %}
+    fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            product_id: productId,
+            quantity: 1
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+        } else {
+            alert('Product added to cart!');
+            updateCartCount();
+        }
+    });
+    {% else %}
+    alert('Please login first');
+    window.location.href = '/login';
+    {% endif %}
+}
+</script>
+{% endblock %}

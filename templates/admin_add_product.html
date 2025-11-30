@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}Add Product - Admin - ShopHub{% endblock %}
+
+{% block content %}
+<style>
+    .admin-container {
+        background: #f7fafc;
+        min-height: calc(100vh - 200px);
+        padding: 30px 0;
+    }
+    
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+    
+    .admin-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+    
+    .form-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        max-width: 800px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+    
+    .form-help {
+        font-size: 12px;
+        color: #718096;
+        margin-top: 5px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .btn-cancel {
+        background: #e2e8f0;
+        color: #2d3748;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .btn-cancel:hover {
+        background: #cbd5e0;
+    }
+    
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-danger {
+        background: #fed7d7;
+        color: #c53030;
+        border-left: 4px solid #c53030;
+    }
+    
+    .alert-success {
+        background: #c6f6d5;
+        color: #22543d;
+        border-left: 4px solid #22543d;
+    }
+    
+    .loading-spinner {
+        display: none;
+        width: 18px;
+        height: 18px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .breadcrumb {
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+    
+    .breadcrumb a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="admin-container">
+    <div class="container">
+        <!-- Admin Navigation -->
+        <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+            <a href="/admin/dashboard" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="/admin/products" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-box"></i> Products</a>
+            <a href="/admin/orders" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-bag"></i> Orders</a>
+            <a href="/admin/users" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-people"></i> Users</a>
+            <a href="/admin/analytics" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-graph-up"></i> Analytics</a>
+            <a href="/admin/settings" style="display: inline-block; padding: 10px 20px; margin-right: 10px; background: #e2e8f0; color: #2d3748; text-decoration: none; border-radius: 5px; transition: all 0.3s ease; font-weight: 500;"><i class="bi bi-gear"></i> Settings</a>
+        </div>
+        
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/admin/dashboard"><i class="bi bi-house"></i> Dashboard</a>
+            <span> / </span>
+            <a href="/admin/products"><i class="bi bi-box"></i> Products</a>
+            <span> / </span>
+            <span><i class="bi bi-plus-circle"></i> Add Product</span>
+        </div>
+        
+        <!-- Header -->
+        <div class="admin-header">
+            <h1><i class="bi bi-plus-circle"></i> Add New Product</h1>
+        </div>
+        
+        <!-- Form Container -->
+        <div class="form-container">
+            <!-- Alert Messages -->
+            <div id="alertContainer"></div>
+            
+            <!-- Add Product Form -->
+            <form id="addProductForm">
+                <!-- Product Name -->
+                <div class="form-group">
+                    <label for="name" class="form-label">
+                        <i class="bi bi-tag"></i> Product Name *
+                    </label>
+                    <input type="text" class="form-control" id="name" name="name" 
+                           placeholder="e.g., Urban Street Sneakers - Black" required>
+                    <div class="form-help">The name of your product</div>
+                </div>
+                
+                <!-- Description -->
+                <div class="form-group">
+                    <label for="description" class="form-label">
+                        <i class="bi bi-file-text"></i> Description *
+                    </label>
+                    <textarea class="form-control" id="description" name="description" 
+                              placeholder="Describe your product in detail..." required></textarea>
+                    <div class="form-help">Detailed description of the product</div>
+                </div>
+                
+                <!-- Price and Stock (2 columns) -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price" class="form-label">
+                            <i class="bi bi-cash-coin"></i> Price ($) *
+                        </label>
+                        <input type="number" class="form-control" id="price" name="price" 
+                               placeholder="0.00" step="0.01" min="0" required>
+                        <div class="form-help">Product price in USD</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="stock" class="form-label">
+                            <i class="bi bi-box-seam"></i> Stock Quantity *
+                        </label>
+                        <input type="number" class="form-control" id="stock" name="stock" 
+                               placeholder="0" min="0" required>
+                        <div class="form-help">Number of units in stock</div>
+                    </div>
+                </div>
+                
+                <!-- Category -->
+                <div class="form-group">
+                    <label for="category" class="form-label">
+                        <i class="bi bi-collection"></i> Category *
+                    </label>
+                    <select class="form-control" id="category" name="category" required>
+                        <option value="">-- Select Category --</option>
+                        <option value="Footwear">Footwear</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Pants">Pants</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Accessories">Accessories</option>
+                    </select>
+                    <div class="form-help">Choose a category for your product</div>
+                </div>
+                
+                <!-- Image URL -->
+                <div class="form-group">
+                    <label for="image_url" class="form-label">
+                        <i class="bi bi-image"></i> Image URL *
+                    </label>
+                    <input type="url" class="form-control" id="image_url" name="image_url" 
+                           placeholder="https://example.com/image.jpg" required>
+                    <div class="form-help">URL to the product image</div>
+                </div>
+                
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        <span class="loading-spinner" id="spinner"></span>
+                        <span id="btnText"><i class="bi bi-check-circle"></i> Add Product</span>
+                    </button>
+                    <a href="/admin/products" class="btn-cancel">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function showAlert(message, type) {
+    const alertContainer = document.getElementById('alertContainer');
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.innerHTML = `
+        <i class="bi bi-${type === 'danger' ? 'exclamation-circle' : 'check-circle'}"></i>
+        ${message}
+    `;
+    alertDiv.style.display = 'block';
+    alertContainer.innerHTML = '';
+    alertContainer.appendChild(alertDiv);
+    
+    if (type === 'success') {
+        setTimeout(() => {
+            window.location.href = '/admin/products';
+        }, 2000);
+    }
+}
+
+document.getElementById('addProductForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const price = parseFloat(document.getElementById('price').value);
+    const stock = parseInt(document.getElementById('stock').value);
+    const category = document.getElementById('category').value;
+    const image_url = document.getElementById('image_url').value.trim();
+    
+    // Validation
+    if (!name || !description || !price || !stock || !category || !image_url) {
+        showAlert('Please fill in all fields', 'danger');
+        return;
+    }
+    
+    if (price < 0) {
+        showAlert('Price must be greater than 0', 'danger');
+        return;
+    }
+    
+    if (stock < 0) {
+        showAlert('Stock must be greater than or equal to 0', 'danger');
+        return;
+    }
+    
+    // Show loading state
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const btn = document.querySelector('.btn-submit');
+    
+    spinner.style.display = 'inline-block';
+    btnText.textContent = 'Adding Product...';
+    btn.disabled = true;
+    
+    // Send request
+    fetch('/admin/products', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            name: name,
+            description: description,
+            price: price,
+            stock: stock,
+            category: category,
+            image_url: image_url
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            showAlert('Error: ' + data.error, 'danger');
+            spinner.style.display = 'none';
+            btnText.textContent = 'Add Product';
+            btn.disabled = false;
+        } else {
+            showAlert('Product added successfully! Redirecting...', 'success');
+        }
+    })
+    .catch(err => {
+        showAlert('Error: ' + err, 'danger');
+        spinner.style.display = 'none';
+        btnText.textContent = 'Add Product';
+        btn.disabled = false;
+    });
+});
+</script>
+{% endblock %}

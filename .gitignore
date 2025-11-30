@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Flask
+instance/
+.webassets-cache
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+temp/
+
+# Stripe and sensitive keys
+stripe_keys.txt
+secrets.txt
+
+# Documentation and guides (optional - remove if you want these in GitHub)
+ADMIN_*.md
+ANIMATIONS_*.md
+AUTH_*.md
+CHANGELOG.md
+CHANGE_*.md
+DESIGN_*.md
+FEATURE_*.md
+FINAL_*.md
+HOMEPAGE_*.md
+IMPLEMENTATION_*.md
+MODERN_*.md
+NEW_*.md
+PROFESSIONAL_*.md
+QUICK_*.md
+STYLE_*.md
+WHAT_*.md
+Untitled-*.txt
+
+# Qodo
+.qodo/
+
+# Python scripts (optional - remove if you want these in GitHub)
+create_*.py
+download_*.py
+make_*.py
+manage_*.py
+setup_*.py
